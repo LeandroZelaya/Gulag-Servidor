@@ -1,0 +1,2 @@
+rootProject.name = 'Gulag-Servidor'
+include 'core', 'lwjgl3'
