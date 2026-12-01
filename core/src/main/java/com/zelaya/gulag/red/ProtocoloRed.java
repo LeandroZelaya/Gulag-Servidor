@@ -6,6 +6,7 @@ import java.net.DatagramSocket;
 import java.net.SocketAddress;
 import java.nio.charset.StandardCharsets;
 
+/** Define los mensajes UDP y cómo se envían y reciben. */
 public final class ProtocoloRed {
     public static final int PUERTO_PREDETERMINADO = 5000;
     public static final String BUSCAR_PARTIDA = "BUSCAR_PARTIDA";
@@ -25,7 +26,6 @@ public final class ProtocoloRed {
     static final int INTERVALO_MS = 1000;
     static final int TIEMPO_LIMITE_MS = 5000;
     static final int ESPERA_RECEPCION_MS = 4;
-    static final int INTERVALO_ENTRADAS_MS = 16;
     static final int VIGENCIA_ENTRADAS_MS = 250;
     static final int INTERVALO_ESTADO_MS = 16;
     static final int TAMANO_PAQUETE = 512;
@@ -39,7 +39,7 @@ public final class ProtocoloRed {
     }
 
     static String recibir(DatagramSocket socket, DatagramPacket paquete) throws IOException {
-        // El paquete reutilizado conserva la longitud del datagrama anterior.
+        // Se restaura el tamaño del búfer para poder recibir un mensaje más largo.
         paquete.setLength(paquete.getData().length);
         socket.receive(paquete);
         return new String(paquete.getData(), paquete.getOffset(), paquete.getLength(), StandardCharsets.UTF_8);

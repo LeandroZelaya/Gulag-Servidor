@@ -7,6 +7,7 @@ import com.badlogic.gdx.maps.objects.RectangleMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 
+/** Lee del mapa las zonas que bloquean el paso. */
 public class Mapa {
     private final TiledMap mapa;
     private final Obstaculos obstaculos;
@@ -33,7 +34,7 @@ public class Mapa {
         for (MapObject objeto : colisiones.getObjects()) {
             if (objeto instanceof RectangleMapObject) {
                 RectangleMapObject rectangulo = (RectangleMapObject) objeto;
-                // TmxMapLoader ya convierte Y a las coordenadas de LibGDX.
+                // LibGDX ya adapta la coordenada Y del mapa de Tiled.
                 obstaculos.agregar(rectangulo.getRectangle());
             }
         }

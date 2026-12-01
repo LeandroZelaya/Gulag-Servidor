@@ -1,8 +1,10 @@
 package com.zelaya.gulag.elementos;
 
 import com.badlogic.gdx.math.Rectangle;
+
 import java.util.ArrayList;
 
+/** Comprueba las colisiones con los obstáculos y los límites del mapa. */
 public class Obstaculos {
     private final ArrayList<Rectangle> obstaculos = new ArrayList<>();
     private final float anchoMapa;
@@ -17,15 +19,15 @@ public class Obstaculos {
         obstaculos.add(obstaculo);
     }
 
-    public boolean hayColision(Rectangle hitbox) {
-        if (hitbox.x < 0 || hitbox.y < 0
-            || hitbox.x + hitbox.width > anchoMapa
-            || hitbox.y + hitbox.height > altoMapa) {
+    public boolean hayColision(Rectangle rectanguloFisico) {
+        if (rectanguloFisico.x < 0 || rectanguloFisico.y < 0
+            || rectanguloFisico.x + rectanguloFisico.width > anchoMapa
+            || rectanguloFisico.y + rectanguloFisico.height > altoMapa) {
             return true;
         }
 
         for (int i = 0; i < obstaculos.size(); i++) {
-            if (hitbox.overlaps(obstaculos.get(i))) {
+            if (rectanguloFisico.overlaps(obstaculos.get(i))) {
                 return true;
             }
         }

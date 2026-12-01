@@ -1,5 +1,6 @@
 package com.zelaya.gulag.red;
 
+/** Guarda las acciones del jugador y hacia dónde apunta. */
 public final class EntradaJugador {
     public static final int IZQUIERDA = 1;
     public static final int DERECHA = 2;
@@ -37,10 +38,5 @@ public final class EntradaJugador {
 
     public float movimientoY() {
         return (tiene(ARRIBA) ? 1f : 0f) - (tiene(ABAJO) ? 1f : 0f);
-    }
-
-    String mensaje(long revision, long secuencia) {
-        return ProtocoloRed.ENTRADA + ";" + revision + ";" + secuencia + ";" + ronda + ";" + acciones
-            + ";" + recogidas + ";" + ataques + ";" + objetivoX + ";" + objetivoY;
     }
 }

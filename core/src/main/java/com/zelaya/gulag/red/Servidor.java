@@ -10,9 +10,12 @@ import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.util.concurrent.ThreadLocalRandom;
 
+/** Recibe mensajes UDP y actualiza la partida en su propio hilo. */
 public class Servidor {
-    private static final long PASO_NS = 1_000_000_000L / 60;
-    private static final float PASO = 1f / 60f;
+    private static final int ACTUALIZACIONES_POR_SEGUNDO = 60;
+    private static final long PASO_NANOS = 1_000_000_000L / ACTUALIZACIONES_POR_SEGUNDO;
+    private static final float PASO_SEGUNDOS = 1f / ACTUALIZACIONES_POR_SEGUNDO;
+    private static final long RETRASO_MAXIMO_SIMULACION_NANOS = 250_000_000L;
 
     private final DatagramSocket socket;
     private final SocketAddress[] clientes = new SocketAddress[2];
@@ -24,6 +27,7 @@ public class Servidor {
     private final long[] secuenciaEntrada = new long[2];
     private final Thread hilo;
     private final Obstaculos obstaculos;
+    // La pantalla lee el estado y los errores que deja el hilo del servidor.
     private volatile String error;
     private volatile EstadoPartida estado;
     private long revisionSala = ThreadLocalRandom.current().nextLong(1, Long.MAX_VALUE / 2);
@@ -113,6 +117,7 @@ public class Servidor {
         try {
             long revision = Long.parseLong(campos[1]);
             long secuencia = Long.parseLong(campos[2]);
+            // UDP puede traer mensajes repetidos o atrasados.
             if (revision != revisionSala || secuencia <= secuenciaEntrada[lugar]) return;
             int ronda = Integer.parseInt(campos[3]);
             int acciones = Integer.parseInt(campos[4]);
@@ -128,7 +133,7 @@ public class Servidor {
             ultimaEntrada[lugar] = ahora;
             ultimaActividad[lugar] = ahora;
         } catch (NumberFormatException invalido) {
-            // Un datagrama incompleto no reemplaza la última entrada válida.
+            // Un mensaje inválido deja vigente la última entrada válida.
         }
     }
 
@@ -140,12 +145,14 @@ public class Servidor {
             siguienteEstado = ahora;
             secuenciaEstado = 0;
         }
-        if (nanos - siguientePaso > 250_000_000L) siguientePaso = nanos;
+        // Si hay mucho atraso, la simulación retoma desde el momento actual.
+        if (nanos - siguientePaso > RETRASO_MAXIMO_SIMULACION_NANOS) siguientePaso = nanos;
         EntradaJugador primera = entradaVigente(0, ahora);
         EntradaJugador segunda = entradaVigente(1, ahora);
+        // Si el servidor ejecuta varios pasos juntos, todos usan el mismo tiempo.
         while (nanos >= siguientePaso) {
-            partida.actualizar(PASO, primera, segunda);
-            siguientePaso += PASO_NS;
+            partida.actualizar(PASO_SEGUNDOS, primera, segunda);
+            siguientePaso += PASO_NANOS;
         }
         if (ahora >= siguienteEstado) {
             estado = partida.estado(revisionSala, ++secuenciaEstado);
@@ -185,6 +192,7 @@ public class Servidor {
                 quitarCliente(i);
             }
         }
+        // Se vuelve a avisar a los jugadores que todavía no confirmaron el inicio.
         int cantidad = getCantidadJugadores();
         if (cantidad == clientes.length) partidaAnunciada = true;
         for (int i = 0; i < clientes.length; i++) {
@@ -227,7 +235,7 @@ public class Servidor {
         try {
             ProtocoloRed.enviar(socket, destino, mensaje);
         } catch (IOException fallo) {
-            // Los mensajes periódicos continúan en el siguiente envío.
+            // Si falla un envío, el servidor sigue con el próximo.
         }
     }
 

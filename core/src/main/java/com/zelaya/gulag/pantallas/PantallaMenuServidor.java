@@ -8,7 +8,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.zelaya.gulag.Main;
+import com.zelaya.gulag.Navegable;
 import com.zelaya.gulag.elementos.Imagen;
 import com.zelaya.gulag.elementos.Texto;
 import com.zelaya.gulag.utiles.Config;
@@ -18,19 +18,19 @@ import com.zelaya.gulag.utiles.Render;
 import java.net.SocketException;
 
 public class PantallaMenuServidor extends ScreenAdapter {
-    private final Main main;
+    private final Navegable navegacion;
     private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, new OrthographicCamera());
     private final Vector3 raton = new Vector3();
-    private final Imagen fondo = new Imagen(Recursos.FONDOMENU);
-    private final Texto titulo = Texto.centrado(Recursos.FUENTEMENU, "GULAG - SERVIDOR", 76, Color.RED, Config.ANCHO / 2, 625);
-    private final Texto iniciar = Texto.centrado(Recursos.FUENTEMENU, "Iniciar servidor", 42, Color.WHITE, Config.ANCHO / 2, 415);
-    private final Texto salir = Texto.centrado(Recursos.FUENTEMENU, "Salir", 42, Color.WHITE, Config.ANCHO / 2, 235);
+    private final Imagen fondo = new Imagen(Recursos.FONDO_MENU);
+    private final Texto titulo = Texto.centrado(Recursos.FUENTE_MENU, "GULAG - SERVIDOR", 76, Color.RED, Config.ANCHO / 2, 625);
+    private final Texto iniciar = Texto.centrado(Recursos.FUENTE_MENU, "Iniciar servidor", 42, Color.WHITE, Config.ANCHO / 2, 415);
+    private final Texto salir = Texto.centrado(Recursos.FUENTE_MENU, "Salir", 42, Color.WHITE, Config.ANCHO / 2, 235);
     private final BitmapFont fuente = new BitmapFont();
     private final Texto estado = new Texto(fuente);
     private String error;
 
-    public PantallaMenuServidor(Main main) {
-        this.main = main;
+    public PantallaMenuServidor(Navegable navegacion) {
+        this.navegacion = navegacion;
         fondo.setSize(Config.ANCHO, Config.ALTO);
         fuente.getData().setScale(2f);
     }
@@ -45,7 +45,7 @@ public class PantallaMenuServidor extends ScreenAdapter {
         }
         if (seleccionada(iniciar) && clic) {
             try {
-                main.iniciarServidor();
+                navegacion.iniciarServidor();
                 error = null;
                 return;
             } catch (SocketException fallo) {

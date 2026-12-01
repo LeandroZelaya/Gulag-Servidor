@@ -1,5 +1,6 @@
 subprojects {
     apply plugin: 'java-library'
+    version = projectVersion
 
     repositories {
         mavenCentral()

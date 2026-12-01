@@ -8,7 +8,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.zelaya.gulag.Main;
+import com.zelaya.gulag.Navegable;
 import com.zelaya.gulag.elementos.Imagen;
 import com.zelaya.gulag.elementos.Texto;
 import com.zelaya.gulag.red.EstadoPartida;
@@ -17,13 +17,15 @@ import com.zelaya.gulag.utiles.Config;
 import com.zelaya.gulag.utiles.Recursos;
 import com.zelaya.gulag.utiles.Render;
 
+/** Muestra quién está conectado, la ronda y el marcador. */
 public class PantallaServidor extends ScreenAdapter {
-    private final Main main;
+    private final Navegable navegacion;
+    private final Servidor servidor;
     private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, new OrthographicCamera());
     private final Vector3 raton = new Vector3();
-    private final Imagen fondo = new Imagen(Recursos.FONDOMENU);
-    private final Texto titulo = Texto.centrado(Recursos.FUENTEMENU, "Servidor activo", 72, Color.RED, Config.ANCHO / 2, 625);
-    private final Texto detener = Texto.centrado(Recursos.FUENTEMENU, "Detener servidor", 42, Color.WHITE, Config.ANCHO / 2, 115);
+    private final Imagen fondo = new Imagen(Recursos.FONDO_MENU);
+    private final Texto titulo = Texto.centrado(Recursos.FUENTE_MENU, "Servidor activo", 72, Color.RED, Config.ANCHO / 2, 625);
+    private final Texto detener = Texto.centrado(Recursos.FUENTE_MENU, "Detener servidor", 42, Color.WHITE, Config.ANCHO / 2, 115);
     private final BitmapFont fuente = new BitmapFont();
     private final Texto jugador1 = new Texto(fuente);
     private final Texto jugador2 = new Texto(fuente);
@@ -32,8 +34,9 @@ public class PantallaServidor extends ScreenAdapter {
     private final Texto ronda = new Texto(fuente);
     private final Texto marcador = new Texto(fuente);
 
-    public PantallaServidor(Main main) {
-        this.main = main;
+    public PantallaServidor(Navegable navegacion, Servidor servidor) {
+        this.navegacion = navegacion;
+        this.servidor = servidor;
         fondo.setSize(Config.ANCHO, Config.ALTO);
         fondo.setTransparencia(0.35f);
         fuente.getData().setScale(2f);
@@ -41,31 +44,32 @@ public class PantallaServidor extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-        Servidor servidor = main.getServidor();
         if (!servidor.estaActivo()) {
             String error = servidor.getError();
-            main.mostrarErrorServidor(error == null ? "El servidor UDP se cerró." : error);
+            navegacion.mostrarErrorServidor(error == null ? "El servidor UDP se cerró." : error);
             return;
         }
 
+        // Ubica el mouse en el menú aunque haya bandas alrededor de la imagen.
         viewport.unproject(raton.set(Gdx.input.getX(), Gdx.input.getY(), 0f));
         boolean sobreDetener = detener.contiene(raton.x, raton.y);
         detener.setColor(sobreDetener ? Color.YELLOW : Color.WHITE);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)
             || (sobreDetener && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT))) {
-            main.detenerServidor();
+            navegacion.detenerServidor();
             return;
         }
 
-        actualizarInformacion(servidor);
+        actualizarInformacion();
         dibujar();
     }
 
-    private void actualizarInformacion(Servidor servidor) {
+    private void actualizarInformacion() {
         boolean conectado1;
         boolean conectado2;
         int total;
         EstadoPartida estado;
+        // Se leen los datos juntos para que todos correspondan al mismo momento.
         synchronized (servidor) {
             conectado1 = servidor.estaJugadorConectado(1);
             conectado2 = servidor.estaJugadorConectado(2);

@@ -5,9 +5,8 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.zelaya.gulag.utiles.Render;
 
 public class Imagen {
-
-    private Texture textura;
-    private Sprite sprite;
+    private final Texture textura;
+    private final Sprite sprite;
 
     public Imagen(String ruta) {
         textura = new Texture(ruta);
@@ -24,18 +23,6 @@ public class Imagen {
 
     public void setSize(float ancho, float alto) {
         sprite.setSize(ancho, alto);
-    }
-
-    public void setPosition(float x, float y) {
-        sprite.setPosition(x, y);
-    }
-
-    public float getAncho() {
-        return sprite.getWidth();
-    }
-
-    public float getAlto() {
-        return sprite.getHeight();
     }
 
     public void dispose() {

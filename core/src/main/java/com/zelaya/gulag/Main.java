@@ -12,7 +12,8 @@ import com.zelaya.gulag.utiles.Render;
 
 import java.net.SocketException;
 
-public class Main extends Game {
+/** Abre las pantallas y administra los recursos que usan. */
+public class Main extends Game implements Navegable {
     private Servidor servidor;
     private PantallaMenuServidor menu;
     private PantallaServidor pantallaServidor;
@@ -21,16 +22,18 @@ public class Main extends Game {
     public void create() {
         Render.batch = new SpriteBatch();
         menu = new PantallaMenuServidor(this);
-        pantallaServidor = new PantallaServidor(this);
         setScreen(menu);
     }
 
+    @Override
     public void iniciarServidor() throws SocketException {
         servidor = crearServidor();
+        pantallaServidor = new PantallaServidor(this, servidor);
         servidor.iniciar();
         setScreen(pantallaServidor);
     }
 
+    // El servidor guarda los obstáculos aunque se cierre el mapa.
     private Servidor crearServidor() throws SocketException {
         Mapa mapa = new Mapa(Recursos.MAPA);
         try {
@@ -40,15 +43,14 @@ public class Main extends Game {
         }
     }
 
-    public Servidor getServidor() {
-        return servidor;
-    }
-
+    @Override
     public void detenerServidor() {
         cerrarServidor();
         setScreen(menu);
+        liberarPantallaServidor();
     }
 
+    @Override
     public void mostrarErrorServidor(String error) {
         menu.mostrarError(error);
         detenerServidor();
@@ -61,12 +63,19 @@ public class Main extends Game {
         }
     }
 
+    private void liberarPantallaServidor() {
+        if (pantallaServidor != null) {
+            pantallaServidor.dispose();
+            pantallaServidor = null;
+        }
+    }
+
     @Override
     public void dispose() {
         cerrarServidor();
-        super.dispose();
+        setScreen(null);
+        liberarPantallaServidor();
         menu.dispose();
-        pantallaServidor.dispose();
         Render.batch.dispose();
     }
 }
