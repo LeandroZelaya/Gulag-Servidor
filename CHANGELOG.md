@@ -11,6 +11,7 @@
 
 ### Cambiado
 
+- Se centralizan en `Config.java` los valores de pantalla, jugador, animaciones, rondas y bonificaciones.
 - El servidor calcula el movimiento, las colisiones y el combate y envía el estado a los clientes.
 - El movimiento usa un paso fijo y comprueba cada eje por separado. Cada jugador reutiliza sus rectángulos de movimiento y de ataque.
 

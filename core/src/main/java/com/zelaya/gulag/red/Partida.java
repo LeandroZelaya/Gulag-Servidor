@@ -4,15 +4,11 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.zelaya.gulag.elementos.Obstaculos;
 import com.zelaya.gulag.entidades.Jugador;
+import com.zelaya.gulag.utiles.Config;
 
 /** Aplica las reglas y lleva la cuenta de las rondas. */
 final class Partida {
     private static final int CANTIDAD_JUGADORES = 2;
-    private static final float INTERVALO_ATAQUES_SEGUNDOS = 0.4f;
-    private static final int INTERVALO_BONIFICACIONES_SEGUNDOS = 10;
-
-    private static final int DANO_ATAQUE = 20;
-    private static final int CURACION_BOTIQUIN = 25;
 
     private final Obstaculos obstaculos;
     private final Jugador[] jugadores = new Jugador[CANTIDAD_JUGADORES];
@@ -36,21 +32,23 @@ final class Partida {
     }
 
     private void prepararRonda() {
-        jugadores[0] = new Jugador(obstaculos, 16f, 144f);
-        jugadores[1] = new Jugador(obstaculos, 592f, 144f);
-        jugadores[1].orientarHacia(0f, 160f);
+        jugadores[0] = new Jugador(obstaculos,
+            Config.POSICION_INICIAL_JUGADOR_1_X, Config.POSICION_INICIAL_JUGADOR_1_Y);
+        jugadores[1] = new Jugador(obstaculos,
+            Config.POSICION_INICIAL_JUGADOR_2_X, Config.POSICION_INICIAL_JUGADOR_2_Y);
+        jugadores[1].orientarHacia(Config.OBJETIVO_INICIAL_JUGADOR_2_X, Config.OBJETIVO_INICIAL_JUGADOR_2_Y);
         resultadoRonda = EstadoPartida.EN_CURSO;
-        tiempoRestante = EstadoPartida.DURACION_RONDA_SEGUNDOS;
-        proximaBonificacion = EstadoPartida.DURACION_RONDA_SEGUNDOS - INTERVALO_BONIFICACIONES_SEGUNDOS;
+        tiempoRestante = Config.DURACION_RONDA_SEGUNDOS;
+        proximaBonificacion = Config.DURACION_RONDA_SEGUNDOS - Config.INTERVALO_BONIFICACIONES_SEGUNDOS;
         for (int celda = 0; celda < bonificaciones.length; celda++) {
             bonificaciones[celda] = EstadoPartida.SIN_BONIFICACION;
         }
         for (int i = 0; i < jugadores.length; i++) {
-            vidas[i] = EstadoPartida.VIDA_MAXIMA;
+            vidas[i] = Config.VIDA_MAXIMA;
             cargasEscudo[i] = 0;
             recogidas[i] = 0;
             ataques[i] = 0;
-            tiempoDesdeAtaque[i] = INTERVALO_ATAQUES_SEGUNDOS;
+            tiempoDesdeAtaque[i] = Config.INTERVALO_ATAQUES_SEGUNDOS;
             listos[i] = false;
         }
     }
@@ -59,8 +57,8 @@ final class Partida {
         EntradaJugador primera = entrada1.ronda == ronda ? entrada1 : EntradaJugador.NEUTRA;
         EntradaJugador segunda = entrada2.ronda == ronda ? entrada2 : EntradaJugador.NEUTRA;
         if (resultadoRonda != EstadoPartida.EN_CURSO) {
-            if (victorias[0] >= EstadoPartida.VICTORIAS_PARA_GANAR
-                || victorias[1] >= EstadoPartida.VICTORIAS_PARA_GANAR) return;
+            if (victorias[0] >= Config.VICTORIAS_PARA_GANAR
+                || victorias[1] >= Config.VICTORIAS_PARA_GANAR) return;
             if (primera.tiene(EntradaJugador.CONTINUAR)) listos[0] = true;
             if (segunda.tiene(EntradaJugador.CONTINUAR)) listos[1] = true;
             if (listos[0] && listos[1]) {
@@ -85,7 +83,7 @@ final class Partida {
             }
         } else if (tiempoRestante <= proximaBonificacion) {
             aparecerBonificacion();
-            proximaBonificacion -= INTERVALO_BONIFICACIONES_SEGUNDOS;
+            proximaBonificacion -= Config.INTERVALO_BONIFICACIONES_SEGUNDOS;
         }
     }
 
@@ -105,7 +103,7 @@ final class Partida {
         // El contador evita aplicar dos veces el mismo ataque.
         if (entrada.ataques <= ataques[lugar]) return;
         ataques[lugar] = entrada.ataques;
-        if (tiempoDesdeAtaque[lugar] < INTERVALO_ATAQUES_SEGUNDOS) return;
+        if (tiempoDesdeAtaque[lugar] < Config.INTERVALO_ATAQUES_SEGUNDOS) return;
 
         tiempoDesdeAtaque[lugar] = 0f;
         jugadores[lugar].iniciarAtaque();
@@ -116,7 +114,7 @@ final class Partida {
             cargasEscudo[rival]--;
             return;
         }
-        vidas[rival] = Math.max(0, vidas[rival] - DANO_ATAQUE);
+        vidas[rival] = Math.max(0, vidas[rival] - Config.DANO_ATAQUE);
         if (vidas[rival] == 0) finalizarRonda(lugar);
     }
 
@@ -136,7 +134,7 @@ final class Partida {
 
     private void recogerBonificacion(int lugar) {
         Jugador jugador = jugadores[lugar];
-        int lado = EstadoPartida.LADO_BONIFICACION;
+        int lado = Config.LADO_BONIFICACION;
         for (int celda = 0; celda < bonificaciones.length; celda++) {
             int tipo = bonificaciones[celda];
             if (tipo == EstadoPartida.SIN_BONIFICACION) continue;
@@ -145,9 +143,9 @@ final class Partida {
             if (!jugador.getRectanguloFisico().overlaps(rectanguloBonificacion)) continue;
 
             if (tipo == EstadoPartida.BOTIQUIN) {
-                vidas[lugar] = Math.min(EstadoPartida.VIDA_MAXIMA, vidas[lugar] + CURACION_BOTIQUIN);
+                vidas[lugar] = Math.min(Config.VIDA_MAXIMA, vidas[lugar] + Config.CURACION_BOTIQUIN);
             } else {
-                cargasEscudo[lugar] = EstadoPartida.MAX_CARGAS_ESCUDO;
+                cargasEscudo[lugar] = Config.CARGAS_MAXIMAS_ESCUDO;
             }
             bonificaciones[celda] = EstadoPartida.SIN_BONIFICACION;
             return;

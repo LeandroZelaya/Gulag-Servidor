@@ -9,15 +9,6 @@ import com.zelaya.gulag.utiles.Config;
 
 /** Actualiza la posición, la resistencia y la animación del jugador. */
 public class Jugador {
-    private static final float VELOCIDAD_BASE = 150f;
-    private static final float FACTOR_CARRERA = 1.5f;
-    private static final float CONSUMO_RESISTENCIA_POR_SEGUNDO = 25f;
-    private static final float RECUPERACION_RESISTENCIA_POR_SEGUNDO = 10f;
-    private static final float DURACION_ATAQUE = Config.CANTIDAD_FOTOGRAMAS_ATAQUE * Config.DURACION_FOTOGRAMA_ATAQUE;
-    private static final float ANCHO_RECTANGULO_FISICO = 12f;
-    private static final float ALTO_RECTANGULO_FISICO = 12f;
-    private static final float DESPLAZAMIENTO_RECTANGULO_FISICO_X = 10f;
-    private static final float DESPLAZAMIENTO_RECTANGULO_FISICO_Y = 10f;
 
     private final Obstaculos obstaculos;
     private final Rectangle rectanguloFisico;
@@ -26,7 +17,7 @@ public class Jugador {
     private float y;
     private float angulo;
 
-    private float resistencia = EstadoPartida.RESISTENCIA_MAXIMA;
+    private float resistencia = Config.RESISTENCIA_MAXIMA;
     private boolean corriendo;
     private boolean carreraBloqueada;
 
@@ -41,7 +32,7 @@ public class Jugador {
         this.y = y;
         limitesGraficos = new Rectangle(x, y, Config.ANCHO_GRAFICO_JUGADOR, Config.ALTO_GRAFICO_JUGADOR);
 
-        rectanguloFisico = new Rectangle(0f, 0f, ANCHO_RECTANGULO_FISICO, ALTO_RECTANGULO_FISICO);
+        rectanguloFisico = new Rectangle(0f, 0f, Config.ANCHO_RECTANGULO_FISICO, Config.ALTO_RECTANGULO_FISICO);
         actualizarRectanguloFisico();
     }
 
@@ -51,17 +42,17 @@ public class Jugador {
         moviendose = movimientoX != 0f || movimientoY != 0f;
         actualizarResistencia(delta, entrada);
         if (moviendose) {
-            tiempoAnimacionPiernas += corriendo ? delta * FACTOR_CARRERA : delta;
+            tiempoAnimacionPiernas += corriendo ? delta * Config.FACTOR_CARRERA : delta;
         } else {
             tiempoAnimacionPiernas = 0f;
         }
 
-        float velocidad = corriendo ? VELOCIDAD_BASE * FACTOR_CARRERA : VELOCIDAD_BASE;
+        float velocidad = corriendo ? Config.VELOCIDAD_BASE * Config.FACTOR_CARRERA : Config.VELOCIDAD_BASE;
         mover(movimientoX, movimientoY, delta, velocidad, rectanguloFisicoRival);
 
         if (atacando) {
             tiempoAnimacionAtaque += delta;
-            if (tiempoAnimacionAtaque >= DURACION_ATAQUE) {
+            if (tiempoAnimacionAtaque >= Config.DURACION_ATAQUE) {
                 atacando = false;
                 tiempoAnimacionAtaque = 0f;
             }
@@ -80,12 +71,12 @@ public class Jugador {
 
         corriendo = quiereCorrer && !carreraBloqueada;
         if (corriendo) {
-            resistencia = Math.max(0f, resistencia - CONSUMO_RESISTENCIA_POR_SEGUNDO * delta);
+            resistencia = Math.max(0f, resistencia - Config.CONSUMO_RESISTENCIA_POR_SEGUNDO * delta);
             if (resistencia == 0f) carreraBloqueada = true;
         } else {
-            resistencia = Math.min(EstadoPartida.RESISTENCIA_MAXIMA, resistencia + RECUPERACION_RESISTENCIA_POR_SEGUNDO * delta);
+            resistencia = Math.min(Config.RESISTENCIA_MAXIMA, resistencia + Config.RECUPERACION_RESISTENCIA_POR_SEGUNDO * delta);
             // Durante la pausa no se envía APUNTAR, así que la carrera sigue bloqueada.
-            if (resistencia == EstadoPartida.RESISTENCIA_MAXIMA && !teclaCarreraPresionada && entrada.tiene(EntradaJugador.APUNTAR)) {
+            if (resistencia == Config.RESISTENCIA_MAXIMA && !teclaCarreraPresionada && entrada.tiene(EntradaJugador.APUNTAR)) {
                 carreraBloqueada = false;
             }
         }
@@ -101,7 +92,6 @@ public class Jugador {
         float desplazamientoX = direccionX / longitud * velocidad * delta;
         float desplazamientoY = direccionY / longitud * velocidad * delta;
 
-        // Con 60 pasos por segundo, el avance máximo por eje es de 3,75 unidades.
         // Si una pared bloquea un eje, el jugador todavía puede avanzar por el otro.
         float xAnterior = x;
         x += desplazamientoX;
@@ -126,7 +116,7 @@ public class Jugador {
     }
 
     private void actualizarRectanguloFisico() {
-        rectanguloFisico.setPosition(x + DESPLAZAMIENTO_RECTANGULO_FISICO_X, y + DESPLAZAMIENTO_RECTANGULO_FISICO_Y);
+        rectanguloFisico.setPosition(x + Config.DESPLAZAMIENTO_RECTANGULO_FISICO_X, y + Config.DESPLAZAMIENTO_RECTANGULO_FISICO_Y);
     }
 
     public void orientarHacia(float objetivoX, float objetivoY) {

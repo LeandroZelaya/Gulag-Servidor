@@ -21,11 +21,11 @@ import com.zelaya.gulag.utiles.Render;
 public class PantallaServidor extends ScreenAdapter {
     private final Navegable navegacion;
     private final Servidor servidor;
-    private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, new OrthographicCamera());
+    private final FitViewport viewport = new FitViewport(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA, new OrthographicCamera());
     private final Vector3 raton = new Vector3();
     private final Imagen fondo = new Imagen(Recursos.FONDO_MENU);
-    private final Texto titulo = Texto.centrado(Recursos.FUENTE_MENU, "Servidor activo", 72, Color.RED, Config.ANCHO / 2, 625);
-    private final Texto detener = Texto.centrado(Recursos.FUENTE_MENU, "Detener servidor", 42, Color.WHITE, Config.ANCHO / 2, 115);
+    private final Texto titulo = Texto.centrado(Recursos.FUENTE_MENU, "Servidor activo", 72, Color.RED, Config.ANCHO_PANTALLA / 2, 625);
+    private final Texto detener = Texto.centrado(Recursos.FUENTE_MENU, "Detener servidor", 42, Color.WHITE, Config.ANCHO_PANTALLA / 2, 115);
     private final BitmapFont fuente = new BitmapFont();
     private final Texto jugador1 = new Texto(fuente);
     private final Texto jugador2 = new Texto(fuente);
@@ -37,7 +37,7 @@ public class PantallaServidor extends ScreenAdapter {
     public PantallaServidor(Navegable navegacion, Servidor servidor) {
         this.navegacion = navegacion;
         this.servidor = servidor;
-        fondo.setSize(Config.ANCHO, Config.ALTO);
+        fondo.setSize(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA);
         fondo.setTransparencia(0.35f);
         fuente.getData().setScale(2f);
     }
@@ -100,7 +100,7 @@ public class PantallaServidor extends ScreenAdapter {
     private void centrar(Texto texto, String contenido, int y) {
         if (contenido.equals(texto.getTexto())) return;
         texto.setTexto(contenido);
-        texto.setPosition((int) ((Config.ANCHO - texto.getAncho()) / 2f), y);
+        texto.setPosition((int) ((Config.ANCHO_PANTALLA - texto.getAncho()) / 2f), y);
     }
 
     private void dibujar() {

@@ -19,19 +19,19 @@ import java.net.SocketException;
 
 public class PantallaMenuServidor extends ScreenAdapter {
     private final Navegable navegacion;
-    private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, new OrthographicCamera());
+    private final FitViewport viewport = new FitViewport(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA, new OrthographicCamera());
     private final Vector3 raton = new Vector3();
     private final Imagen fondo = new Imagen(Recursos.FONDO_MENU);
-    private final Texto titulo = Texto.centrado(Recursos.FUENTE_MENU, "GULAG - SERVIDOR", 76, Color.RED, Config.ANCHO / 2, 625);
-    private final Texto iniciar = Texto.centrado(Recursos.FUENTE_MENU, "Iniciar servidor", 42, Color.WHITE, Config.ANCHO / 2, 415);
-    private final Texto salir = Texto.centrado(Recursos.FUENTE_MENU, "Salir", 42, Color.WHITE, Config.ANCHO / 2, 235);
+    private final Texto titulo = Texto.centrado(Recursos.FUENTE_MENU, "GULAG - SERVIDOR", 76, Color.RED, Config.ANCHO_PANTALLA / 2, 625);
+    private final Texto iniciar = Texto.centrado(Recursos.FUENTE_MENU, "Iniciar servidor", 42, Color.WHITE, Config.ANCHO_PANTALLA / 2, 415);
+    private final Texto salir = Texto.centrado(Recursos.FUENTE_MENU, "Salir", 42, Color.WHITE, Config.ANCHO_PANTALLA / 2, 235);
     private final BitmapFont fuente = new BitmapFont();
     private final Texto estado = new Texto(fuente);
     private String error;
 
     public PantallaMenuServidor(Navegable navegacion) {
         this.navegacion = navegacion;
-        fondo.setSize(Config.ANCHO, Config.ALTO);
+        fondo.setSize(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA);
         fuente.getData().setScale(2f);
     }
 
@@ -62,7 +62,7 @@ public class PantallaMenuServidor extends ScreenAdapter {
         iniciar.dibujar();
         if (error != null) {
             estado.setTexto(error);
-            estado.setPosition((int) ((Config.ANCHO - estado.getAncho()) / 2), 338);
+            estado.setPosition((int) ((Config.ANCHO_PANTALLA - estado.getAncho()) / 2), 338);
             estado.dibujar();
         }
         Render.batch.end();

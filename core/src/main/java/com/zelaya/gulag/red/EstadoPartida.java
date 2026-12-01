@@ -1,25 +1,16 @@
 package com.zelaya.gulag.red;
 
+import com.zelaya.gulag.utiles.Config;
+
 /** Guarda el estado actual de la partida. */
 public final class EstadoPartida {
     public static final int SIN_BONIFICACION = 0;
     public static final int BOTIQUIN = 1;
     public static final int ESCUDO = 2;
-    public static final int MAX_CARGAS_ESCUDO = 2;
-    public static final int LADO_BONIFICACION = 16;
     public static final int CANTIDAD_CELDAS = 4;
     public static final int EN_CURSO = 0;
     public static final int EMPATE = 3;
 
-    // Estos valores deben coincidir en el cliente y el servidor.
-    public static final int VICTORIAS_PARA_GANAR = 3;
-    public static final int DURACION_RONDA_SEGUNDOS = 60;
-    public static final int VIDA_MAXIMA = 100;
-    public static final float RESISTENCIA_MAXIMA = 100f;
-
-    // Posición de la esquina inferior izquierda de cada bonificación.
-    private static final int[] CELDAS_X = {88, 520, 88, 520};
-    private static final int[] CELDAS_Y = {272, 272, 72, 72};
     public final long revision;
     public final long secuencia;
     public final int ronda;
@@ -47,11 +38,11 @@ public final class EstadoPartida {
     }
 
     public static int xCelda(int celda) {
-        return CELDAS_X[celda];
+        return Config.CELDAS_BONIFICACIONES_X[celda];
     }
 
     public static int yCelda(int celda) {
-        return CELDAS_Y[celda];
+        return Config.CELDAS_BONIFICACIONES_Y[celda];
     }
 
     public boolean rondaFinalizada() {
@@ -59,7 +50,7 @@ public final class EstadoPartida {
     }
 
     public boolean termino() {
-        return victorias1 >= VICTORIAS_PARA_GANAR || victorias2 >= VICTORIAS_PARA_GANAR;
+        return victorias1 >= Config.VICTORIAS_PARA_GANAR || victorias2 >= Config.VICTORIAS_PARA_GANAR;
     }
 
     String mensaje() {
